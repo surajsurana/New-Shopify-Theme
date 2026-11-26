@@ -12,6 +12,10 @@
   var holds={}; // focus, touch, hidden, off (offscreen)
 
   function load(i){
+    // hydrate any <picture><source data-srcset> (mobile-crop variants) before the <img> itself,
+    // so <picture> source selection sees them -- any slide may carry one, regardless of position.
+    var sources=[].slice.call(slides[i].querySelectorAll('source[data-srcset]'));
+    sources.forEach(function(s){ s.setAttribute('srcset',s.getAttribute('data-srcset')); s.removeAttribute('data-srcset'); });
     var img=slides[i].querySelector('img[data-src]'); if(!img) return Promise.resolve();
     return new Promise(function(res){
       img.onload=img.onerror=function(){res()};
