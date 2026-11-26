@@ -71,7 +71,7 @@
   root.addEventListener('focusin',function(e){var vis=true;try{vis=e.target.matches(':focus-visible')}catch(x){} holds.focus=vis;setClasses()}); // keyboard focus only; a mouse/tap click on the pause button must not hold autoplay
   root.addEventListener('focusout',function(){holds.focus=false;setClasses()});
   document.addEventListener('visibilitychange',function(){holds.hidden=document.hidden;setClasses()});
-  if('IntersectionObserver' in window) new IntersectionObserver(function(en){ holds.off=!en[0].isIntersecting;setClasses()},{threshold:.5}).observe(root);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(en){holds.off=!en[0].isIntersecting;setClasses()},{threshold:.5}).observe(root);
   // swipe (phones): horizontal intent only; vertical scroll untouched (touch-action:pan-y)
   var sx,sy,st=false;
   wrap.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=true;holds.touch=true;setClasses()},{passive:true});
