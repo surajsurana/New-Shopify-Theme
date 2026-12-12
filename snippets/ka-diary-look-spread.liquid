@@ -4,14 +4,21 @@
   client-diaries-build-spec.md §3 row C, §4 field 6.
 
   Params (all required except reverse):
-    look    — a "client_diary_look" metaobject (fields: look_name,
-              look_description, look_images [list of file refs,
-              images only], cta_label, category_link, product_link)
-    index   — 1-based integer, this look's position (numbered badge
-              + "Look One"/"Look Two"/... eyebrow)
-    reverse — true/false, alternates .look / .look--reverse by
-              odd/even index (image always leads on mobile
-              regardless — see assets/ka-diary-entry-looks.css)
+    look        — a "client_diary_look" metaobject (fields: look_name,
+                  look_description, look_images [list of file refs,
+                  images only], cta_label, category_link, product_link)
+    index       — 1-based integer, this look's position (numbered badge
+                  + "Look One"/"Look Two"/... eyebrow)
+    reverse     — true/false, alternates .look / .look--reverse by
+                  odd/even index (image always leads on mobile
+                  regardless — see assets/ka-diary-entry-looks.css)
+    looks_count — total number of looks on this entry (parent
+                  article's client_diary_looks.value.size). When 1,
+                  the eyebrow ("Look {ordinal}") and the numbered
+                  circle badge are both omitted entirely — CD decision
+                  2026-12-12 — leaving empty space above look_name.
+                  Entries with more than one look render both exactly
+                  as before.
 
   BUGFIX 2026-08-11: look.look_images is a list.file_reference field
   (list of images) on the client_diary_look metaobject. Like the
@@ -72,7 +79,7 @@
     {%- if image_count > 0 and images.size > 0 -%}
       {%- for img in images -%}
         <div class="look__img reveal-img">
-          {%- if forloop.first -%}<span class="look__number">{{ index }}</span>{%- endif -%}
+          {%- if forloop.first -%}{%- if looks_count > 1 -%}<span class="look__number">{{ index }}</span>{%- endif -%}{%- endif -%}
           <img
             src="{{ img.image | image_url: width: 1200 }}"
             alt="{{ img.image.alt | escape | default: look.look_name | escape }}"
@@ -85,13 +92,13 @@
       {%- endfor -%}
     {%- else -%}
       <div class="look__img reveal-img">
-        <span class="look__number">{{ index }}</span>
+        {%- if looks_count > 1 -%}<span class="look__number">{{ index }}</span>{%- endif -%}
         <img src="{{ 'cd-simran-gold.jpg' | asset_url }}" alt="{{ look.look_name | escape }}" loading="lazy" width="1200" height="1500" class="img-filter-editorial" />
       </div>
     {%- endif -%}
   </div>
   <div class="look__text">
-    <p class="eyebrow eyebrow--muted look__eyebrow reveal">Look {{ ordinal_word }}</p>
+    {%- if looks_count > 1 -%}<p class="eyebrow eyebrow--muted look__eyebrow reveal">Look {{ ordinal_word }}</p>{%- endif -%}
     <h2 class="look__title reveal reveal-delay-1">{{ look.look_name }}</h2>
     {%- if look.look_description != blank -%}<p class="look__desc reveal reveal-delay-2">{{ look.look_description }}</p>{%- endif -%}
     {%- if cta_url != blank -%}
